@@ -30,13 +30,14 @@ function formatMetadata(valSet) {
         return valSet['error'];
     }
     // Referenced to match processing.py - create_infotext(p)
-    var negative = valSet['negativeprompt'];
+    var negative = valSet['negativeprompt'] || '';
     if (negative.length > 0) {
         negative = '\nNegative prompt: ' + negative;
     }
-    const handled = ['steps', 'sampler', 'cfgscale', 'seed', 'restorefaces', 'width', 'height', 'model', 'varseed', 'varstrength', 'denoising', 'eta', 'clipskip', 'vae', 'sigmachurn', 'sigmatmin', 'sigmatmax', 'sigmanoise', 'prompt', 'negativeprompt', 'codeformerweight'];
+    const handled = ['steps', 'sampler', 'scheduler', 'cfgscale', 'seed', 'restorefaces', 'width', 'height', 'model', 'varseed', 'varstrength', 'denoising', 'eta', 'clipskip', 'vae', 'sigmachurn', 'sigmatmin', 'sigmatmax', 'sigmanoise', 'prompt', 'negativeprompt', 'codeformerweight'];
     var keyData = formatMet('Steps', valSet['steps'])
         + formatMet('Sampler', valSet['sampler'])
+        + formatMet('Schedule type', valSet['scheduler'])
         + formatMet('CFG scale', valSet['cfgscale'])
         + formatMet('Seed', valSet['seed'])
         + formatMet('Face restoration', valSet['restorefaces'], 'false')

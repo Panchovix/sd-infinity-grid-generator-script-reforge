@@ -3,7 +3,10 @@
 import os, glob, yaml, json, shutil, math, re, time
 from copy import copy
 from PIL import Image
-from git import Repo
+try:
+    from git import Repo
+except Exception:
+    Repo = None
 
 ######################### Core Variables #########################
 
@@ -47,6 +50,9 @@ def clean_file_path(fn: str):
 def get_version():
     global VERSION
     if VERSION is not None:
+        return VERSION
+    if Repo is None:
+        VERSION = "Unknown"
         return VERSION
     try:
         repo = Repo(os.path.dirname(__file__))
@@ -99,7 +105,7 @@ def clean_id(id: str):
     return re.sub("[^a-z0-9]", "_", id.lower().strip())
 
 def clean_mode(id: str):
-    return re.sub("[^a-z]", "", id.lower().strip())
+    return re.sub("[^a-z0-9]", "", id.lower().strip())
 
 def clean_name(name: str):
     return str(name).lower().replace(' ', '').replace('[', '').replace(']', '').strip()
@@ -175,7 +181,7 @@ class GridSettingMode:
 
 def registerMode(name: str, mode: GridSettingMode):
     mode.name = name
-    valid_modes[clean_name(name)] = mode
+    valid_modes[clean_mode(name)] = mode
 
 ######################### Validation #########################
 
@@ -252,9 +258,14 @@ class GridYamlLoader(yaml.SafeLoader):
 try:
     from yamlinclude import YamlIncludeConstructor
     YamlIncludeConstructor.add_to_loader_class(loader_class=GridYamlLoader, base_dir=ASSET_DIR)
-except:
-    from yaml_include import Constructor
-    yaml.add_constructor("!include", Constructor(base_dir=ASSET_DIR), GridYamlLoader)
+except Exception:
+    try:
+        from yaml_include import Constructor
+        yaml.add_constructor("!include", Constructor(base_dir=ASSET_DIR), GridYamlLoader)
+    except Exception:
+        def _missing_yaml_include(loader, node):
+            raise RuntimeError("pyyaml-include is required to use !include directives in Infinity Grid YAML files")
+        yaml.add_constructor("!include", _missing_yaml_include, GridYamlLoader)
 
 class AxisValue:
     def __init__(self, axis, grid, key: str, val):
@@ -758,8 +769,11 @@ def run_grid_gen(pass_through_obj, input_file: str, output_folder_base: str, out
     if dry_run:
         print("Infinite Grid dry run succeeded without error")
     else:
-        json = json.replace('"will_run": true, ', '')
-        with open(folder + "/data.js", 'w', encoding="utf-8") as f:
-            f.write("rawData = " + json)
-        os.remove(folder + "/last.js")
+        if generate_page and json is not None:
+            json = json.replace('"will_run": true, ', '')
+            with open(folder + "/data.js", 'w', encoding="utf-8") as f:
+                f.write("rawData = " + json)
+        last_js = folder + "/last.js"
+        if os.path.exists(last_js):
+            os.remove(last_js)
     return result

@@ -1,4 +1,7 @@
-# Stable Diffusion Infinity Grid Generator
+# Stable Diffusion Infinity Grid Generator (reForge port)
+
+> **reForge v2.0.0 port (`reforge` branch):** Updated from `mcmonkeyprojects/sd-infinity-grid-generator-script` for **Gradio 4.40**, **reForge's ComfyUI-backed native image families** (Anima, MOSS Image, Flux.1/2/3, Krea2, Lumina2, QwenImage, SD3/3.5, etc.), and automatic import of all axes registered in `X/Y/Z plot` (`Schedule type`, `Shift`, `Variant`, `Mu by resolution`, `Text Encoder`, `UNet dtype`, `Attention kernel`, Refiner controls, `Advanced Model Sampling`, and `DynamicThresholding`).  
+> Install from URL in WebUI Extensions tab: `https://github.com/Panchovix/sd-infinity-grid-generator-script-reforge`
 
 ![img](github/megagrid_ref.png)
 

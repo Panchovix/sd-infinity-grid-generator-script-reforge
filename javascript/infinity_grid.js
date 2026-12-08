@@ -12,7 +12,6 @@
  */
 
 // Title injection code referenced from d8ahazard's Dreambooth extension
-ex_titles = titles;
 
 new_titles = {
     "Select grid definition file": "Select the grid definition yaml file, in your '(extension)/assets' folder. Refer to the README for info.",
@@ -29,5 +28,7 @@ for (var i = 1; i <= 16; i++) {
     new_titles[`Axis ${i} Value`] = "Fill in values applicable to the mode, separated by commas. If it's a numeric mode, you can do for example '1, 2, 3'.";
 }
 
-ex_titles = Object.assign({}, ex_titles, new_titles);
-titles = ex_titles;
+if (typeof titles !== "undefined") {
+    ex_titles = Object.assign({}, titles, new_titles);
+    titles = ex_titles;
+}
